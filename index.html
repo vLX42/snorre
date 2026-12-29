@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snorre: your music and your next turn on the car's screen</title>
+<meta name="description" content="Snorre puts the song and the next turn from your Android phone on the car's own screen. By cable, with no Bluetooth.">
+<meta property="og:title" content="Snorre">
+<meta property="og:description" content="Your music and your next turn, on the car's own screen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vlx42.github.io/snorre/">
+<meta property="og:image" content="https://vlx42.github.io/snorre/img/share.jpg">
+<meta name="theme-color" content="#cfddde">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="familjen.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Familjen;src:url(familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--snow:#edf1f0;--ice:#dae2e0;--ink:#14272b;--slate:#3f5458;--pine:#1c5f5b;--sun:#f3c98b;--berry:#b2364a;--night:#0d1619}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.125rem/1.55 Familjen,system-ui,sans-serif;color:var(--ink);background:var(--snow);overflow-x:hidden}
+h1,h2,h3{font-weight:600;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7.2vw,5.6rem)}
+h2{font-size:clamp(2rem,4.6vw,3.4rem)}
+h3{font-size:1.4rem;line-height:1.2;letter-spacing:-.01em}
+p{max-width:36em;text-wrap:pretty}
+a{color:inherit}
+img,video{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--berry);outline-offset:4px;border-radius:6px}
+.in{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+html[lang=en] [lang=da],html[lang=da] [lang=en]{display:none}
+
+/* The drive. --t: 0 = noon, 1 = night */
+.drive{--t:0;position:relative;overflow:hidden;color:var(--ink);transition:color .4s;background:#cfddde;isolation:isolate}
+.sky,.sky::after{position:absolute;inset:0;z-index:-3}
+.sky{background:linear-gradient(#cfddde,#e6ebe6 62%)}
+.sky::before,.sky::after{content:"";position:absolute;inset:0}
+.lit{color:#f3f8f6}
+.sky::before{background:linear-gradient(#2b475d,#55586b 45%,#c98a70 72%,#f3c98b);opacity:clamp(0,calc((var(--t) - .16)*7),1)}
+.sky::after{background:linear-gradient(#0a1216,#1c3038 60%);opacity:clamp(0,calc((var(--t) - .45)*2.2),1);z-index:0}
+.disc{position:absolute;z-index:-2;right:12%;top:calc(9% + var(--t)*46%);width:clamp(70px,11vw,150px);aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,#ee9e6a calc(var(--t)*100%),#f3c98b)}
+.land{position:absolute;inset:auto 0 0;height:46%;z-index:-1}
+.land svg{position:absolute;bottom:0;left:0;height:100%;width:max(200%,2200px);will-change:transform;animation:pass linear infinite}
+.land svg:nth-child(1){animation-duration:150s}.land svg:nth-child(2){animation-duration:80s}.land svg:nth-child(3){animation-duration:38s}
+.land svg:nth-child(1) path{fill:color-mix(in srgb,#2b4a52 calc(var(--t)*100%),#a3bdc0)}
+.land svg:nth-child(2) path{fill:color-mix(in srgb,#203a40 calc(var(--t)*100%),#5f8a8c)}
+.land svg:nth-child(3) path{fill:color-mix(in srgb,#101f23 calc(var(--t)*100%),#1c5f5b)}
+@keyframes pass{to{transform:translateX(-50%)}}
+@media(max-width:700px){.disc{right:-34px;top:calc(9% + var(--t)*40%)}}
+.bar{display:flex;justify-content:space-between;align-items:center;padding-block:1.1rem}
+.name{font-weight:700;font-size:1.5rem;letter-spacing:-.03em;text-decoration:none}
+.lang button{font:inherit;font-size:1rem;color:inherit;background:none;border:0;padding:.6rem .5rem;min-height:44px;cursor:pointer;opacity:.75}
+.lang button[aria-pressed=true]{opacity:1;font-weight:700;text-decoration:underline;text-underline-offset:.3em}
+.open{padding-block:clamp(1.2rem,4vw,3rem) 0}
+.open h1{max-width:11.5em}
+.open p{margin-top:1.1rem;font-size:1.25rem}
+.get{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;margin-top:1.6rem}
+.btn{display:inline-block;background:var(--berry);color:#fff;font-weight:600;font-size:1.2rem;padding:.95rem 1.7rem;border-radius:999px;text-decoration:none}
+.btn:hover{background:#96293c}.btn:active{transform:translateY(1px)}
+.dash{position:relative;margin-top:clamp(2rem,5vw,3.5rem);padding:clamp(12px,2.2vw,26px) clamp(12px,2.2vw,26px) 0;background:#0a1012;border-radius:clamp(22px,4vw,46px) clamp(22px,4vw,46px) 0 0;box-shadow:0 -1px 0 1px #2a383c}
+.dash.in{width:min(900px,100% - 1.5rem)}
+.glass{position:relative;border-radius:clamp(8px,1.4vw,16px);overflow:hidden;aspect-ratio:800/480;background:#edf1f0}
+.glass video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vd{opacity:0;transition:opacity .5s}.dark #vd{opacity:1}
+.dusk{display:flex;align-items:center;gap:1rem;color:#e9efed;padding:.9rem .4rem 1.2rem}
+.dusk label{flex:none;font-size:1rem}
+.dusk input{flex:1;min-width:0;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:grab}
+.dusk input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#cfddde,#f3c98b 50%,#2b4a52)}
+.dusk input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#cfddde,#f3c98b 50%,#2b4a52)}
+.dusk input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#f3c98b;border:0}
+.dusk input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#f3c98b;border:0}
+
+.does{padding-block:clamp(4rem,10vw,8rem)}
+.does h2{max-width:14em}
+.row{display:grid;gap:1.5rem clamp(2rem,6vw,5rem);align-items:center;margin-top:clamp(2.5rem,6vw,5rem)}
+.row img{border-radius:12px;box-shadow:0 0 0 1px #cdd8d6}
+.row p{margin-top:.6rem;color:var(--slate)}
+@media(min-width:820px){.row{grid-template-columns:1.55fr 1fr}.row.flip{grid-template-columns:1fr 1.55fr}.row.flip div{order:-1}}
+
+.phone{background:var(--night);color:#e9efed;overflow:hidden}
+.phone .in{display:grid;gap:2.5rem;padding-block:clamp(4rem,9vw,7rem) 0}
+.phone p{margin-top:1rem;color:#aebdbb}
+.pair{display:flex;justify-content:center;gap:clamp(.8rem,3vw,2rem);height:clamp(420px,62vw,600px)}
+.pair img{width:min(46%,290px);height:auto;align-self:flex-start;border-radius:28px;border:6px solid #26363a}
+.pair img+img{margin-top:clamp(2rem,6vw,5rem)}
+@media(min-width:820px){.phone .in{grid-template-columns:1fr 1.3fr;align-items:center}}
+
+.install{padding-block:clamp(4rem,10vw,8rem)}
+.install .btn{margin-top:1.6rem}
+ol{list-style:none;padding:0;margin-top:2.5rem;counter-reset:s;display:grid;gap:2rem;max-width:44rem}
+li{counter-increment:s;display:grid;grid-template-columns:3.2rem 1fr}
+li::before{content:counter(s);font-size:2.4rem;font-weight:700;line-height:1;color:var(--pine)}
+li p{margin-top:.3rem;color:var(--slate)}
+details{margin-top:.7rem;background:var(--ice);border-radius:10px;padding:0 1rem}
+summary{cursor:pointer;padding:.7rem 0;font-weight:600;min-height:44px}
+details p{padding-bottom:.9rem;margin:0}
+.warn{display:none;margin-top:1.4rem;background:var(--sun);color:var(--ink);padding:1rem 1.2rem;border-radius:10px;max-width:40rem}
+.inapp .warn.app,.ios .warn.apple{display:block}
+.need{background:var(--pine);color:#f3f8f6}
+.need .in{padding-block:clamp(3.5rem,8vw,6rem)}
+.need p{margin-top:1.1rem;font-size:1.2rem}
+footer{padding-block:2.2rem 3rem;color:var(--slate);font-size:1rem}
+footer p+p{margin-top:.5rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.land svg{animation:none}#vd{transition:none}}
+</style>
+</head>
+<body>
+<header class="drive" id="drive">
+  <div class="sky"></div><div class="disc"></div>
+  <div class="land" aria-hidden="true">
+    <svg viewBox="0 0 2400 500" preserveAspectRatio="none"><path d="M0 250 150 120 260 210 420 60 600 230 760 140 930 260 1060 170 1200 250 1350 120 1460 210 1620 60 1800 230 1960 140 2130 260 2260 170 2400 250V500H0z"/></svg>
+    <svg viewBox="0 0 2400 500" preserveAspectRatio="none"><path d="M0 330 180 210 340 320 520 240 700 350 880 250 1040 340 1200 330 1380 210 1540 320 1720 240 1900 350 2080 250 2240 340 2400 330V500H0z"/></svg>
+    <svg viewBox="0 0 2400 500" preserveAspectRatio="none"><path d="M0 420 220 340 420 410 640 350 900 430 1080 370 1200 420 1420 340 1620 410 1840 350 2100 430 2280 370 2400 420V500H0z"/></svg>
+  </div>
+  <div class="in bar">
+    <a class="name" href="#drive">Snorre</a>
+    <div class="lang"><button type="button" data-l="da">Dansk</button><button type="button" data-l="en">English</button></div>
+  </div>
+  <div class="in open">
+    <h1><span lang="en">Your music and your next turn, on the car's own screen</span><span lang="da">Din musik og dit næste sving på bilens egen skærm</span></h1>
+    <p><span lang="en">Plug your Android phone into the Snorre box and drive. No Bluetooth, no pairing.</span><span lang="da">Sæt din Android-telefon i Snorre-boksen og kør. Ingen Bluetooth, ingen parring.</span></p>
+    <div class="get"><a class="btn" href="#install"><span lang="en">Get the app</span><span lang="da">Hent appen</span></a><span lang="en">Free, for Android 12 and newer</span><span lang="da">Gratis, til Android 12 og nyere</span></div>
+  </div>
+  <div class="in dash">
+    <div class="glass">
+      <video id="vl" muted loop playsinline preload="auto" poster="img/drive-light.jpg" src="img/drive-light.mp4" aria-label="Snorre on the car screen: song, cover and the next turn"></video>
+      <video id="vd" muted loop playsinline preload="auto" poster="img/drive-dark.jpg" src="img/drive-dark.mp4" aria-hidden="true"></video>
+    </div>
+    <div class="dusk"><label for="t"><span lang="en">Drive into the night</span><span lang="da">Kør ind i natten</span></label><input id="t" type="range" min="0" max="100" value="0"></div>
+  </div>
+</header>
+
+<main>
+<section class="does in">
+  <h2><span lang="en">Eyes on the road, hands on the wheel</span><span lang="da">Øjnene på vejen, hænderne på rattet</span></h2>
+  <div class="row">
+    <img src="img/play.png" width="1280" height="720" loading="lazy" alt="Car screen with a song, its cover and large buttons">
+    <div><h3><span lang="en">The song that is playing</span><span lang="da">Sangen, der spiller</span></h3>
+    <p><span lang="en">Title, artist and cover from Spotify or the player you already use. Skip with the buttons on the steering wheel, or tap the screen.</span><span lang="da">Titel, kunstner og cover fra Spotify eller den afspiller, du allerede bruger. Skift sang med knapperne på rattet, eller tryk på skærmen.</span></p></div>
+  </div>
+  <div class="row flip">
+    <img src="img/nav.png" width="1280" height="720" loading="lazy" alt="Car screen with the next turn above the song">
+    <div><h3><span lang="en">The next turn, big enough to read</span><span lang="da">Næste sving, stort nok til at læse</span></h3>
+    <p><span lang="en">Start a route in Google Maps. The arrow, the distance and your arrival time sit above the music until you get there.</span><span lang="da">Start en rute i Google Maps. Pilen, afstanden og ankomsttiden står over musikken, til du er fremme.</span></p></div>
+  </div>
+</section>
+
+<section class="phone">
+  <div class="in">
+    <div><h2><span lang="en">Set it up once, then forget it</span><span lang="da">Sæt den op én gang, og glem den</span></h2>
+    <p><span lang="en">Two permissions and you are done. Next time, plugging in the cable is enough. No account, no ads, no tracking.</span><span lang="da">To tilladelser, så er du klar. Næste gang er det nok at sætte kablet i. Ingen konto, ingen reklamer, ingen sporing.</span></p></div>
+    <div class="pair"><img src="img/app-light.png" width="540" height="1200" loading="lazy" alt="The Snorre app in light colours"><img src="img/app-dark.png" width="540" height="1200" loading="lazy" alt="The Snorre app in dark colours"></div>
+  </div>
+</section>
+
+<section class="install in" id="install">
+  <h2><span lang="en">Install it in five minutes</span><span lang="da">Installer den på fem minutter</span></h2>
+  <p class="warn app"><span lang="en">You are inside a chat app, which often blocks downloads. <a id="chrome" href="#">Open this page in Chrome</a>, or tap the menu and choose “Open in browser”.</span><span lang="da">Du er inde i en chat-app, og den blokerer ofte downloads. <a id="chrome2" href="#">Åbn siden i Chrome</a>, eller tryk på menuen og vælg “Åbn i browser”.</span></p>
+  <p class="warn apple"><span lang="en">Snorre is for Android phones. It cannot be installed on this one.</span><span lang="da">Snorre er til Android-telefoner. Den kan ikke installeres på denne.</span></p>
+  <a class="btn" href="https://github.com/vLX42/snorre/releases/latest/download/snorre.apk"><span lang="en">Download Snorre</span><span lang="da">Download Snorre</span></a>
+  <ol>
+    <li><div><h3><span lang="en">Open the downloaded file</span><span lang="da">Åbn den hentede fil</span></h3><p><span lang="en">Your phone asks if the browser may install apps. Allow it, then tap Install.</span><span lang="da">Telefonen spørger, om browseren må installere apps. Tillad det, og tryk Installer.</span></p>
+      <details><summary><span lang="en">Samsung says no?</span><span lang="da">Siger din Samsung nej?</span></summary><p><span lang="en">Go to Settings, Security and privacy, Auto Blocker and turn it off. Turn it on again once Snorre is installed.</span><span lang="da">Gå til Indstillinger, Sikkerhed og privatliv, Automatisk blokering, og slå den fra. Slå den til igen, når Snorre er installeret.</span></p></details></div></li>
+    <li><div><h3><span lang="en">Allow the two things Snorre asks for</span><span lang="da">Tillad de to ting, Snorre spørger om</span></h3><p><span lang="en">Notification access shows it the song and the next turn. Background use keeps it awake while you drive.</span><span lang="da">Adgang til notifikationer viser den sangen og næste sving. Brug i baggrunden holder den vågen, mens du kører.</span></p>
+      <details><summary><span lang="en">It says “Restricted setting”?</span><span lang="da">Står der “Begrænset indstilling”?</span></summary><p><span lang="en">Android does this for apps from outside the Play Store. In Snorre, tap Open App info, then the three dots at the top, then Allow restricted settings. Then try again.</span><span lang="da">Det gør Android med apps, der ikke kommer fra Play Butik. Tryk på Open App info i Snorre, så de tre prikker øverst, og vælg Tillad begrænsede indstillinger. Prøv så igen.</span></p></details></div></li>
+    <li><div><h3><span lang="en">Plug the phone into the box</span><span lang="da">Sæt telefonen i boksen</span></h3><p><span lang="en">Say yes when Android asks if Snorre may use it, and tick “Always”. Press play, start a route, and drive.</span><span lang="da">Sig ja, når Android spørger, om Snorre må bruge den, og vælg “Altid”. Tryk play, start en rute, og kør.</span></p></div></li>
+  </ol>
+</section>
+
+<section class="need"><div class="in">
+  <h2><span lang="en">You need the box in the car</span><span lang="da">Du skal have boksen i bilen</span></h2>
+  <p><span lang="en">The app talks to a small home-built box between the phone and the car's USB port. Without it, the app has nothing to show. The box has been driven in a Skoda with wired CarPlay. Other cars are untested.</span><span lang="da">Appen taler med en lille hjemmebygget boks mellem telefonen og bilens USB-stik. Uden den har appen ikke noget at vise. Boksen er kørt i en Skoda med CarPlay via kabel. Andre biler er ikke testet.</span></p>
+</div></section>
+</main>
+<footer class="in">
+  <p><span lang="en">The car screens at the top are recordings of Snorre in a simulated car, with a made-up song.</span><span lang="da">Bilskærmene øverst er optagelser af Snorre i en simuleret bil med en opdigtet sang.</span></p>
+  <p><span lang="en">A hobby project. Not connected to Apple, Google, Spotify, Samsung or Skoda.</span><span lang="da">Et hobbyprojekt uden forbindelse til Apple, Google, Spotify, Samsung eller Skoda.</span></p>
+</footer>
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement,drive=$('#drive'),t=$('#t'),vl=$('#vl'),vd=$('#vd');
+const lang=l=>{root.lang=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));try{localStorage.lang=l}catch{}};
+let saved;try{saved=localStorage.lang}catch{}
+lang(saved||(/^da/i.test(navigator.language)?'da':'en'));
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lang(b.dataset.l));
+const ua=navigator.userAgent;
+if(/FBAN|FBAV|FB_IAB|Messenger|Instagram|; wv\)/.test(ua))root.classList.add('inapp');
+if(/iPhone|iPad/.test(ua))root.classList.add('ios');
+for(const a of[$('#chrome'),$('#chrome2')])a.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';
+const set=v=>{drive.style.setProperty('--t',v);drive.classList.toggle('dark',v>.6);drive.classList.toggle('lit',v>.22)};
+const play=()=>{vl.play().catch(()=>{});vd.play().catch(()=>{})};
+let own=false;t.oninput=()=>{own=true;set(t.value/100);play()};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){set(0)}else{
+  play();
+  // one drive from day to night on load, unless the visitor takes the slider
+  let s;const go=n=>{if(own)return;s??=n;const k=Math.min(Math.max((n-s-2500)/9000,0),1),e=k*k*(3-2*k);t.value=e*100;set(e);if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go);
+}
+</script>
+</body></html>
